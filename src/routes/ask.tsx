@@ -53,7 +53,35 @@ function Ask() {
   const [last, setLast] = useState<Step | null>(null);
 
   async function load() {
-    await loadChain(pack || PUBLISHED_PACK);
+    if (pack) await loadChain(pack);
+    else await loadTrial();
+  }
+
+  async function loadTrial() {
+    setPhase("loading");
+    setError("");
+    setChecks({ weights: "wait" });
+    try {
+      const manRes = await fetch("/sherwood/trial/manifest.json");
+      if (!manRes.ok) throw new Error("Trial spec missing");
+      const manifest = (await manRes.json()) as NetManifest & { sha256: string };
+      const binRes = await fetch("/sherwood/trial/weights.bin");
+      if (!binRes.ok) throw new Error("Trial weights missing");
+      const buf = new Uint8Array(await binRes.arrayBuffer());
+      const hex = await sha256Hex(buf.buffer);
+      const ok = hex === manifest.sha256;
+      setChecks({ weights: ok ? "ok" : "bad" });
+      if (!ok) throw new Error("Trial digest does not match");
+      const qRes = await fetch("/sherwood/canon/09-questions.txt");
+      if (!qRes.ok) throw new Error("Canon missing");
+      setNet(netFrom(manifest, buf));
+      setQa(parseQa(await qRes.text()));
+      setPhase("ready");
+    } catch (err) {
+      setChecks((prev) => ({ ...prev, weights: "bad" }));
+      setPhase("error");
+      setError(err instanceof Error ? err.message : "Trial model did not open");
+    }
   }
 
   async function loadIndex(raw: Uint8Array) {
@@ -184,15 +212,17 @@ function Ask() {
       <Mast page="ask" />
       <main className="sw-main">
         <p className="sw-lede">
-          Public Robinhood and Robinhood Chain text, running on this device. This page is only the window. Weights are
-          read from Robinhood Chain and checked with SHA-256 before a character is drawn.
+          Trial build, 15,029,760 parameters. Not on the chain yet. This page loads the weights, checks SHA-256, and the
+          model runs on this device. A matching canon line is returned as written.
         </p>
         {phase !== "ready" ? (
           <section className="sw-panel">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <p>
                 <b>Loading Sherwood</b>{" "}
-                <span className="text-[12.5px] text-stone">read from Robinhood Chain, checked by SHA-256, then run here</span>
+                <span className="text-[12.5px] text-stone">
+                  {pack ? "read from Robinhood Chain" : "trial weights, checked by SHA-256, then run here"}
+                </span>
               </p>
               <p className="font-mono text-[12.5px] text-[#808080]">
                 {phase === "loading" ? "checking digests" : phase === "error" ? "stopped" : "waiting"}
