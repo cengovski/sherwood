@@ -3,10 +3,31 @@ import { useState } from "react";
 import { Foot, Mast } from "@/components/mast";
 import { PUBLISHED_PACK, RH_EXPLORER } from "@/lib/sherwood/chain";
 import { pieces, type Piece } from "@/lib/sherwood/manifest";
+import { txsFor } from "@/lib/sherwood/txs";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 const groupLabel = { model: "Weights", kod: "Spec", kanon: "Canon" } as const;
+
+function txUrl(hash: string) {
+  return `${RH_EXPLORER}/tx/${hash}`;
+}
+
+function shortTx(hash: string) {
+  return `${hash.slice(0, 10)}…${hash.slice(-4)}`;
+}
+
+function TxLinks({ hashes }: { hashes: string[] }) {
+  return (
+    <span className="flex flex-wrap gap-x-3 gap-y-1">
+      {hashes.map((hash) => (
+        <a key={hash} className="text-neon" href={txUrl(hash)} target="_blank" rel="noreferrer">
+          {shortTx(hash)}
+        </a>
+      ))}
+    </span>
+  );
+}
 
 function formatBytes(n: number) {
   if (n < 1024) return `${n} B`;
@@ -105,16 +126,22 @@ function Home() {
               <ul className="sw-cells">
                 {pieces
                   .filter((piece) => piece.group === group)
-                  .map((piece) => (
-                    <li key={piece.id}>
-                      <button
-                        type="button"
-                        className={`sw-cell ok${picked?.id === piece.id ? " outline outline-2 outline-offset-2 outline-ink" : ""}`}
-                        aria-label={piece.name}
-                        onClick={() => setPicked(piece)}
-                      />
-                    </li>
-                  ))}
+                  .map((piece) => {
+                    const txs = txsFor(piece, pieces);
+                    const first = txs[0];
+                    return (
+                      <li key={piece.id}>
+                        <a
+                          className={`sw-cell ok${picked?.id === piece.id ? " outline outline-2 outline-offset-2 outline-ink" : ""}`}
+                          href={first ? txUrl(first) : undefined}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`${piece.name} transaction`}
+                          onClick={() => setPicked(piece)}
+                        />
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           ))}
@@ -124,6 +151,7 @@ function Home() {
               <p>
                 {groupLabel[picked.group]} · {formatBytes(picked.bytes)} · digest matches
               </p>
+              <TxLinks hashes={txsFor(picked, pieces)} />
               <p className="break-all">{picked.sha256}</p>
             </div>
           ) : null}
@@ -149,6 +177,7 @@ function Home() {
                   <th>Piece</th>
                   <th className="num">Bytes</th>
                   <th>SHA-256</th>
+                  <th>Transaction</th>
                 </tr>
               </thead>
               <tbody>
@@ -161,6 +190,9 @@ function Home() {
                     </td>
                     <td className="num">{piece.bytes}</td>
                     <td className="break-all font-mono text-[12px]">{piece.sha256.slice(0, 16)}…</td>
+                    <td>
+                      <TxLinks hashes={txsFor(piece, pieces)} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
