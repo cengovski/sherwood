@@ -54,10 +54,6 @@ export function Foot() {
   return (
     <footer className="sw-foot">
       <p>The model runs on this device. A question is not uploaded.</p>
-      <p className="sw-disc">
-        Not affiliated with Robinhood Markets. Not financial advice. Robinhood Markets, Inc. ile ilişkili değildir.
-        Yatırım tavsiyesi değildir.
-      </p>
       <div className="sw-hr">
         <span>
           --[ <b>EOF</b> ]
