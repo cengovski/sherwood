@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Topbar } from "@/components/topbar";
+import { Foot, Mast } from "@/components/mast";
 import { INDEX_MAGIC, PUBLISHED_PACK, WEIGHT_MAGIC, decodePack, hexToBytes, hexToUtf8 } from "@/lib/sherwood/chain";
 import {
   matchQa,
@@ -218,143 +218,146 @@ function Ask() {
   }
 
   return (
-    <div className="min-h-dvh">
-      <Topbar />
-      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-[1fr_18rem]">
-        <section>
-          <p className="text-xs tracking-[0.22em] text-neon">ASK · NOTHING LEAVES</p>
-          <h1 className="mt-2 font-display text-4xl text-ink">Ask Sherwood</h1>
-          {phase !== "ready" ? (
-            <div className="mt-6 border border-line bg-bark p-4">
-              <p className="text-sm leading-relaxed text-stone">
-                {pack
-                  ? "Each weight piece is read from its own Robinhood Chain transaction, then SHA-256 is checked. A text pack still opens the older canon."
-                  : "Weight pieces download, SHA-256 is checked, then the transformer opens."}
+    <div className="min-h-dvh bg-night text-ink">
+      <Mast page="ask" />
+      <main className="sw-main">
+        <p className="sw-lede">
+          A small model of public Robinhood texts. It runs in your browser. Every piece is checked against its SHA-256
+          before use.
+        </p>
+        {phase !== "ready" ? (
+          <section className="sw-panel">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <p>
+                <b>Loading Sherwood</b>{" "}
+                <span className="text-[12.5px] text-stone">
+                  {pack ? "read from Robinhood Chain" : "files on this site, or the chain if a file is missing"}
+                </span>
               </p>
-              <button
-                type="button"
-                onClick={load}
-                disabled={phase === "loading"}
-                className="mt-4 rounded-full bg-neon px-5 py-3 text-sm font-medium text-night disabled:opacity-50"
-              >
-                {phase === "loading" ? "Checking" : "Load model"}
-              </button>
-              {error ? <p className="mt-3 text-sm text-neon">{error}</p> : null}
-              <ul className="mt-4 space-y-1 text-xs text-stone">
-                {(pack && !Object.keys(checks).some((id) => id.startsWith("w"))
-                  ? [{ id: "pack", name: "chain pack" }]
-                  : pieces.filter((piece) => !pack || piece.group === "model")
-                ).map((piece) => (
-                  <li key={piece.id} className="flex justify-between gap-3">
-                    <span>{piece.name}</span>
-                    <span className={checks[piece.id] === "ok" ? "text-gain" : "text-stone"}>
-                      {checks[piece.id] === "ok" ? "ok" : checks[piece.id] === "bad" ? "mismatch" : "waiting"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <p className="font-mono text-[12.5px] text-[#808080]">
+                {phase === "loading" ? "checking digests" : phase === "error" ? "stopped" : "waiting"}
+              </p>
             </div>
-          ) : (
-            <>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {prompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => ask(prompt)}
-                    className="rounded-full border border-line px-3 py-2 text-xs text-ink disabled:opacity-50"
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-              <ol className="mt-6 min-h-64 space-y-4" aria-live="polite">
-                {msgs.map((msg, i) => (
-                  <li key={`${msg.role}-${i}`} className={msg.role === "user" ? "text-stone" : "text-ink"}>
-                    <p className="text-xs text-neon">
-                      {msg.role === "user" ? "you" : msg.locked ? "sherwood · canon" : "sherwood"}
-                    </p>
-                    <p className="mt-1 max-w-xl text-base leading-relaxed">{msg.text}</p>
-                  </li>
-                ))}
-              </ol>
-              <form
-                className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void ask(draft);
-                }}
-              >
-                <label className="sr-only" htmlFor="q">
-                  Question
-                </label>
-                <input
-                  id="q"
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Ask a question"
-                  className="min-w-0 flex-1 border border-line bg-bark px-3 py-3 text-base text-ink outline-none placeholder:text-stone"
-                />
-                <button
-                  type="submit"
-                  disabled={busy || !draft.trim()}
-                  className="rounded-full bg-neon px-5 py-3 text-sm font-medium text-night disabled:opacity-50"
-                >
-                  Send
+            <ul className="sw-cells mt-3">
+              {(pack && !Object.keys(checks).some((id) => id.startsWith("w"))
+                ? [{ id: "pack", name: "chain pack" }]
+                : pieces.filter((piece) => !pack || piece.group === "model")
+              ).map((piece) => (
+                <li key={piece.id}>
+                  <span
+                    className={`sw-cell${checks[piece.id] === "ok" ? " ok" : ""}${checks[piece.id] === "bad" ? " bad" : ""}`}
+                    title={piece.name}
+                  />
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={load} disabled={phase === "loading"} className="sw-go mt-4">
+              {phase === "loading" ? "Checking" : "Load model"}
+            </button>
+            {error ? <p className="mt-3 text-sm text-neon">{error}</p> : null}
+          </section>
+        ) : (
+          <section className="sw-panel">
+            <form
+              className="sw-ask"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void ask(draft);
+              }}
+            >
+              <label className="sr-only" htmlFor="q">
+                Question
+              </label>
+              <input
+                id="q"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Ask about Robinhood, or start a sentence"
+                autoComplete="off"
+              />
+              <button type="submit" disabled={busy || !draft.trim()}>
+                Ask
+              </button>
+            </form>
+            <div className="sw-examples">
+              {prompts.map((prompt) => (
+                <button key={prompt} type="button" className="sw-ex" disabled={busy} onClick={() => ask(prompt)}>
+                  {prompt}
                 </button>
-              </form>
-            </>
-          )}
-        </section>
-        <aside className="h-fit border border-line bg-bark p-4">
-          <p className="text-xs text-stone">Last step</p>
-          {last ? (
-            <>
-              <p className="mt-2 text-lg text-ink">{last.token}</p>
-              <p className="text-xs text-stone">
-                roll {Math.floor(last.roll * 1000)} · {last.locked ? "locked" : "open"}
-              </p>
-              <ul className="mt-4 space-y-2">
-                {last.top.map((item) => (
-                  <li key={item.token}>
-                    <div className="flex justify-between text-xs text-stone">
-                      <span className={item.token === last.token ? "text-neon" : ""}>{item.token}</span>
-                      <span>{Math.round(item.p * 100)}</span>
-                    </div>
-                    <div className="mt-1 h-1 bg-night">
-                      <div className="h-1 bg-neon" style={{ width: `${Math.max(4, item.p * 100)}%` }} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className="mt-2 text-sm leading-relaxed text-stone">The distribution shows up after the first character.</p>
-          )}
-          <label className="mt-6 block text-xs text-stone">
-            Temperature {temperature.toFixed(2)}
-            <input
-              type="range"
-              min={0.3}
-              max={1.4}
-              step={0.05}
-              value={temperature}
-              onChange={(e) => setTemperature(Number(e.target.value))}
-              className="mt-2 w-full accent-neon"
-            />
-          </label>
-          <label className="mt-4 block text-xs text-stone">
-            Seed
-            <input
-              type="number"
-              value={seed}
-              onChange={(e) => setSeed(Number(e.target.value) || 0)}
-              className="mt-2 w-full border border-line bg-night px-2 py-2 text-base text-ink"
-            />
-          </label>
-        </aside>
+              ))}
+            </div>
+            <div className="sw-cols">
+              <div>
+                <h2 className="sw-h2">The model</h2>
+                <div className="sw-card" aria-live="polite">
+                  {msgs.length === 0 ? (
+                    <p className="text-stone">The answer shows here. A line taken from the canon is marked.</p>
+                  ) : (
+                    msgs.map((msg, i) => (
+                      <p key={`${msg.role}-${i}`} className={msg.role === "user" ? "text-stone" : "mt-3 text-base leading-relaxed"}>
+                        <span className="mr-2 font-mono text-[11px] text-neon">
+                          {msg.role === "user" ? "you" : msg.locked ? "canon" : "sherwood"}
+                        </span>
+                        {msg.text}
+                      </p>
+                    ))
+                  )}
+                </div>
+              </div>
+              <aside>
+                <h2 className="sw-h2">Last step</h2>
+                <div className="sw-card">
+                  {last ? (
+                    <>
+                      <p className="text-lg text-ink">{last.token}</p>
+                      <p className="text-xs text-stone">
+                        roll {Math.floor(last.roll * 1000)} · {last.locked ? "canon" : "open"}
+                      </p>
+                      <ul className="mt-4 space-y-2">
+                        {last.top.map((item) => (
+                          <li key={item.token}>
+                            <div className="flex justify-between text-xs text-stone">
+                              <span className={item.token === last.token ? "text-neon" : ""}>{item.token}</span>
+                              <span>{Math.round(item.p * 100)}</span>
+                            </div>
+                            <div className="sw-bar">
+                              <span style={{ width: `${Math.max(4, item.p * 100)}%` }} />
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <p className="text-sm leading-relaxed text-stone">The distribution shows up after the first character.</p>
+                  )}
+                  <label className="mt-6 block text-xs text-stone">
+                    Temperature {temperature.toFixed(2)}
+                    <input
+                      type="range"
+                      min={0.3}
+                      max={1.4}
+                      step={0.05}
+                      value={temperature}
+                      onChange={(e) => setTemperature(Number(e.target.value))}
+                      className="mt-2 w-full accent-[#00c805]"
+                    />
+                  </label>
+                  <label className="mt-4 block text-xs text-stone">
+                    Seed
+                    <input
+                      type="number"
+                      value={seed}
+                      onChange={(e) => setSeed(Number(e.target.value) || 0)}
+                      className="mt-2 w-full border border-[#333] bg-night px-2 py-2 text-base text-ink"
+                    />
+                  </label>
+                </div>
+              </aside>
+            </div>
+          </section>
+        )}
       </main>
+      <Foot />
     </div>
   );
 }
