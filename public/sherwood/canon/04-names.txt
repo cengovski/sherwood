@@ -1,0 +1,3 @@
+A .hood name is an onchain record. sherwoodai.hood belongs to a wallet on Robinhood Chain.
+
+The name does not host this site. It can point at a URL. Five letters and longer are about five dollars a year.

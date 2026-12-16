@@ -1,0 +1,9 @@
+SHERWOOD SPEC 0.3
+
+Weights are little-endian float16, split into pieces.
+manifest.json holds tensor offsets and the piece list.
+The loader checks each SHA-256. A mismatch does not open the model.
+The sampler draws the next character from temperature and a seed.
+Nothing you type is sent to a server.
+Sherwood is not affiliated with Robinhood Markets.
+The canon is Ethereum and Robinhood Chain, not another chain's model.

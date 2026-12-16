@@ -1,0 +1,3 @@
+Stock tokens on this chain follow a twenty-four hour, five day clock. The chain is an Ethereum rollup.
+
+Sherwood reads that clock as a market, not a myth. Price moves. The model does not trade.

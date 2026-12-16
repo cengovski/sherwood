@@ -1,0 +1,3 @@
+The public read endpoint is rpc.mainnet.chain.robinhood.com. The explorer is a Blockscout.
+
+A wallet adds the chain with id 0x1237. Gas is ether. The receipt is an Ethereum-style transaction.

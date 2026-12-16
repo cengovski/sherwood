@@ -1,0 +1,3 @@
+The model is not one file. Weights are split into pieces. Each piece has a SHA-256 digest.
+
+A missing piece does not start. A bad digest does not open. The check runs in your browser before a character is drawn.

@@ -1,0 +1,20 @@
+Q What is Sherwood
+A Sherwood is a small language model in your browser. Weights are checked with SHA-256, then sampling starts.
+
+Q What are the colors
+A Night 110E08, neon CCFF00, gain green 00C805. Neon is loud, so it stays on the button.
+
+Q Where does it run
+A Here, in your browser. The question never leaves the tab.
+
+Q Is this Robinhood
+A No. Sherwood is not Robinhood Markets. No partnership, license, or endorsement.
+
+Q What chain is this
+A Robinhood Chain, id 4663. It is an Ethereum layer two. Gas is ETH.
+
+Q What is a hood name
+A A .hood name is an onchain wallet record. sherwoodai.hood is the project name.
+
+Q Does my text leave
+A No. The question, the answer, and the seed stay in this tab.

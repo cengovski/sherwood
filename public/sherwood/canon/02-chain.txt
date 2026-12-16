@@ -1,0 +1,3 @@
+Robinhood Chain is an Ethereum layer two. The chain id is 4663. Blocks are posted toward Ethereum.
+
+The native asset is ether. There is no separate gas coin. A transfer here pays ETH.
