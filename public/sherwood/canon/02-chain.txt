@@ -1,3 +1,17 @@
-Robinhood Chain is an Ethereum layer two. The chain id is 4663. Blocks are posted toward Ethereum.
+Robinhood Chain is an Arbitrum layer two, built as an Arbitrum Dedicated Blockchain on Nitro. It posts data to Ethereum blobs and settles to Ethereum. It is not the Robinhood brokerage app. Docs live at docs.robinhood.com/chain.
 
-The native asset is ether. There is no separate gas coin. A transfer here pays ETH.
+The chain id is 4663, which is 0x1237. The public testnet id is 46630. Gas is ETH. There is no separate gas coin.
+
+The public RPC is https://rpc.mainnet.chain.robinhood.com. The block explorer named in the docs is https://robinhoodchain.blockscout.com. The public RPC is rate limited.
+
+Sequencer confirmation is sub-second. Batches land on Ethereum over minutes. Inside a contract, Solidity block.number is an estimate of the Ethereum block, about 12 seconds, not the L2 height. eth_blockNumber on the RPC returns the L2 height. The L2 height inside a contract comes from the ArbSys precompile at address 0x64, method arbBlockNumber.
+
+A deposit across the canonical bridge is on the order of ten minutes. A withdrawal back to Ethereum waits through the challenge window, on the order of seven days.
+
+EIP-7623 floor data gas is active, so a large calldata write pays a higher minimum. That is why the model is split into pieces.
+
+hood.dev lists WETH at 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73 and Uniswap v4 PoolManager at 0x8366a39CC670B4001A1121B8F6A443A643e40951.
+
+A .hood name is a third-party onchain record, not a Robinhood Markets product. sherwoodai.hood is this project's name on the registry at 0x3E717dc89AAF4605b607324329EEeB0a8B3C8A1c.
+
+Stock tokens on this chain are ERC-20s that the chain docs say track underlying shares. They are not a US brokerage share purchase. Mint and burn are for authorized participants.

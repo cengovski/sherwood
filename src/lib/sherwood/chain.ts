@@ -12,7 +12,7 @@ export const PACK_MAGIC = "SHW1\n";
 export const WEIGHT_MAGIC = "SHWW\n";
 export const INDEX_MAGIC = "SHWI\n";
 export const PUBLISHED_PACK =
-  "0x78ecf4f1db9afcf7e909fddde03a7124f5fce708a410b434f2a8828982c27bce";
+  "0xdf48f97bed4cbdb457d015c3d5a35d1b698b6060cfe7e2b02c909cccbf68f7ce";
 
 export const NAME_CANDIDATES = ["sherwoodai.hood", "sherwood.hood"] as const;
 
@@ -49,6 +49,34 @@ export function hexToBytes(hex: string): Uint8Array {
   const bytes = new Uint8Array(clean.length / 2);
   for (let i = 0; i < bytes.length; i++) bytes[i] = Number.parseInt(clean.slice(i * 2, i * 2 + 2), 16);
   return bytes;
+}
+
+export async function readCalldata(hash: string): Promise<Uint8Array> {
+  let last = "the network did not answer";
+  for (const url of RH_READ_RPCS) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "eth_getTransactionByHash",
+          params: [hash],
+        }),
+      });
+      const json = (await res.json()) as {
+        result?: { input?: string };
+        error?: { message?: string };
+      };
+      const input = json.result?.input;
+      if (input && input !== "0x") return hexToBytes(input);
+      last = json.error?.message ?? "empty transaction";
+    } catch (err) {
+      last = err instanceof Error ? err.message : last;
+    }
+  }
+  throw new Error(last);
 }
 
 export function hexToUtf8(hex: string): string {

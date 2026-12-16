@@ -1,3 +1,3 @@
-The mark is a neon feather on night. Night is 110E08. Neon is CCFF00. Gain green is 00C805.
+The screen is black, 000000. Neon is CCFF00. Robinhood green is 00C805. The wordmark is a monospace SHERWOOD, letterspaced, with a green rule above and below.
 
-Neon stays on the button. The ground stays a warm black, like bark. Ivory ink sits on that night.
+The page is only a window. The weights are read from Robinhood Chain. The next character is computed on this device.

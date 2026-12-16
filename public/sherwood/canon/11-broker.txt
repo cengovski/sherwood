@@ -1,0 +1,13 @@
+Robinhood Markets is a US financial company, not a bank. The brokerage app can trade US stocks and ETFs with no commission. Other products, including options, crypto, futures, and event contracts, have their own fees.
+
+The 24 Hour Market runs five days, from Sunday 8:00 p.m. Eastern through Friday 8:00 p.m. Eastern, on select stocks and ETFs. Weekend stock trading was not a public customer feature in mid December 2026.
+
+SIPC can cover missing securities and cash at a failed member broker, up to 500,000 dollars per customer per account type, including up to 250,000 dollars of cash. It does not cover a falling price. Cash swept to program banks can be FDIC eligible at those banks, and is then not SIPC. Crypto, futures, event contracts, and a self-custody wallet are neither FDIC nor SIPC.
+
+Robinhood's options help text limits margin accounts to 3 day trades in 5 trading days unless the account had at least 25,000 dollars the day before. Cash accounts follow settlement rules instead.
+
+A transfer out by ACATS moves whole settled shares. Robinhood's help page lists a 100 dollar fee for a successful transfer out. Fractionals and crypto do not go through ACATS.
+
+Robinhood Wallet is a separate self-custody app. Robinhood cannot restore a lost recovery phrase. Robinhood Legend is the free advanced web trading screen for an existing account.
+
+Sherwood does not place trades, hold deposits, or speak for Robinhood Markets.

@@ -1,20 +1,130 @@
 Q What is Sherwood
-A Sherwood is a small language model in your browser. Weights are checked with SHA-256, then sampling starts.
-
-Q What are the colors
-A Night 110E08, neon CCFF00, gain green 00C805. Neon is loud, so it stays on the button.
+A Sherwood is a small language model that runs in your browser. The weights sit on Robinhood Chain. Each piece is checked with SHA-256 before a character is drawn.
 
 Q Where does it run
-A Here, in your browser. The question never leaves the tab.
+A On this device. The page is only a window. The question never leaves the tab.
 
 Q Is this Robinhood
-A No. Sherwood is not Robinhood Markets. No partnership, license, or endorsement.
+A No. Sherwood is not Robinhood Markets. No partnership, license, or endorsement. This is not financial advice.
 
 Q What chain is this
-A Robinhood Chain, id 4663. It is an Ethereum layer two. Gas is ETH.
+A Robinhood Chain, chain id 4663, hex 0x1237. It is an Arbitrum Orbit layer two on Ethereum. Gas is ETH.
+
+Q What is the testnet
+A Robinhood Chain testnet is chain id 46630. Its RPC is rpc.testnet.chain.robinhood.com.
 
 Q What is a hood name
-A A .hood name is an onchain wallet record. sherwoodai.hood is the project name.
+A A .hood name is an onchain wallet record. sherwoodai.hood is the name of this project.
 
 Q Does my text leave
 A No. The question, the answer, and the seed stay in this tab.
+
+Q What are the colors
+A Black 000000, neon CCFF00, Robinhood green 00C805.
+
+Q What stack is Robinhood Chain
+A Arbitrum Orbit, running Arbitrum Nitro. Data is posted to Ethereum blobs. It settles to Ethereum.
+
+Q What is the gas token
+A ETH. There is no separate gas coin on Robinhood Chain.
+
+Q What is the RPC
+A The public mainnet RPC is https://rpc.mainnet.chain.robinhood.com. It is rate limited.
+
+Q What is the explorer
+A https://robinhoodchain.blockscout.com
+
+Q How fast are blocks
+A Sequencer confirmation is sub-second. Solidity block.number is not that clock. It tracks the Ethereum parent block, about 12 seconds. eth_blockNumber on the RPC is the L2 height. ArbSys at 0x64 returns that L2 height inside a contract.
+
+Q What is a stock token
+A An ERC-20 on Robinhood Chain that the chain docs say tracks underlying shares. It is not a US brokerage share purchase. Only authorized participants mint and burn. This is not an offer.
+
+Q Is a hood name official
+A No. A .hood name is a third-party record. sherwoodai.hood uses the registry at 0x3E717dc89AAF4605b607324329EEeB0a8B3C8A1c. Robinhood Markets does not run that name.
+
+Q What is the calldata floor
+A EIP-7623 charges a higher minimum gas for large calldata. The model is split so each write fits a transaction.
+
+Q Where are the docs
+A Robinhood Chain docs are at docs.robinhood.com/chain. The brokerage help pages are on robinhood.com. Sherwood is neither site.
+
+
+Q What is block.number
+A On this chain, Solidity block.number is an estimate of the Ethereum block, not the L2 height. eth_blockNumber on the RPC is the L2 height. Inside a contract, ArbSys at address 0x64, arbBlockNumber, returns the L2 height.
+
+Q How long is a deposit
+A A deposit through the canonical bridge is on the order of ten minutes. A withdrawal back to Ethereum is on the order of seven days.
+
+Q What is WETH
+A Wrapped ETH on Robinhood Chain is listed by hood.dev at 0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73.
+
+Q Where is Uniswap
+A hood.dev lists Uniswap v3 factory at 0x1f7d7550B1b028f7571E69A784071F0205FD2EfA and Uniswap v4 PoolManager at 0x8366a39CC670B4001A1121B8F6A443A643e40951.
+
+Q What is Robinhood Gold
+A An optional paid subscription. Public pages list it at 5 dollars a month or 50 dollars a year. It is not required to use the brokerage.
+
+Q What is the Gold APY
+A Robinhood's Gold page, dated 10 December 2026, says 3.75 percent APY on eligible brokerage cash for Gold members. New participants get an extra 0.50 point for the first 60 days. The High-Yield Cash program must be on. The rate can change. This is not a quote from Sherwood.
+
+Q What is the IRA match
+A Robinhood's Gold page offers a 3 percent match on eligible IRA contributions for Gold members. Terms apply, including how long the subscription and the deposit must stay. This is not tax advice.
+
+Q What about margin
+A On the Gold page, the first 1,000 dollars of margin borrowed is interest free. Margin can magnify losses. Sherwood does not recommend borrowing.
+
+Q What is SIPC
+A SIPC can protect securities in a brokerage account up to its limits if the broker fails. It does not protect you from a falling price. Crypto is not SIPC.
+
+Q What is FDIC here
+A Cash swept to program banks can be eligible for FDIC pass-through insurance, up to program limits. A brokerage cash balance that is not swept is not the same thing. Crypto is not FDIC.
+
+Q What is a pattern day trader
+A Robinhood's options help text limits a margin account to 3 day trades in 5 trading days unless the account had at least 25,000 dollars the previous day. Cash accounts follow settlement rules instead. This is not a full statement of the rule.
+
+Q What is the 24 hour market
+A Select stocks and ETFs can trade from Sunday 8:00 p.m. Eastern through Friday 8:00 p.m. Eastern. That is 24 hours, 5 days. Weekend trading for customers was not live in mid December 2026.
+
+Q What is SIPC
+A SIPC can protect missing securities and cash if the broker fails, up to 500,000 dollars per customer per account type, including up to 250,000 dollars of cash. It does not protect you from a falling price. Crypto is not SIPC. Loaned shares are not SIPC while they are on loan.
+
+Q What is an ACATS transfer
+A The US system for moving whole settled shares between brokers. Robinhood's help page lists a 100 dollar fee to transfer out. Incoming transfers are not charged by Robinhood on that page. Fractionals and crypto do not move this way.
+
+Q What is the margin rate
+A Robinhood's margin page, dated 10 December 2026, lists 5.5 percent on balances up to 50,000 dollars. Gold makes the first 1,000 dollars of margin interest free. Margin can lose more than the deposit. The rate can change.
+
+
+Q What is fractional
+A Robinhood lets you buy a fraction of a share, so an order can be smaller than one share.
+
+Q What is crypto on Robinhood
+A Crypto in the Robinhood app is not stock. It is not SIPC and not FDIC. Prices move fast. Sherwood does not tell you to buy any coin.
+
+Q What is Robinhood Wallet
+A A self-custody wallet. The keys are not the same as the brokerage balance. Robinhood Chain can be added like any other Ethereum chain, id 4663, gas ETH.
+
+Q What is Robinhood Legend
+A The advanced desktop trading screen in the Robinhood app, separate from this page.
+
+Q What is an ACATS transfer
+A The US system for moving a brokerage account from one broker to another. It is not a crypto bridge.
+
+Q How many parameters
+A About 15 million. Width 384, 8 layers, 8 heads, feed-forward 1664, context 128 characters.
+
+Q How do the weights load
+A The browser reads each piece from its Robinhood Chain transaction, checks SHA-256, and only then opens the model. The files are not served as the model.
+
+Q What is the index
+A One transaction whose data starts with SHWI. It lists every weight transaction and the canon questions.
+
+Q Who pays gas
+A The address that writes a piece pays ETH gas. Reading a transaction does not send a transaction.
+
+Q Can this trade for me
+A No. Sherwood only answers from its canon and its sampler. It cannot sign, deposit, or send an order.
+
+Q Is this financial advice
+A No. Rates, matches, and fees change. Read Robinhood's own pages before you act.

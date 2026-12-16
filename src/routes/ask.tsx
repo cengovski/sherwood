@@ -1,13 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Foot, Mast } from "@/components/mast";
-import { INDEX_MAGIC, PUBLISHED_PACK, WEIGHT_MAGIC, decodePack, hexToBytes, hexToUtf8 } from "@/lib/sherwood/chain";
+import { INDEX_MAGIC, PUBLISHED_PACK, WEIGHT_MAGIC, decodePack, readCalldata } from "@/lib/sherwood/chain";
 import {
   matchQa,
   parseQa,
   planAnswer,
   sha256Hex,
-  pieces,
   stepsToText,
   type Qa,
   type Step,
@@ -26,7 +25,7 @@ type Check = "wait" | "ok" | "bad";
 
 type Msg = { role: "user" | "model"; text: string; locked?: boolean };
 
-const prompts = ["What is Sherwood", "What are the colors", "Does my text leave", "What chain is this"];
+const prompts = ["What chain is this", "What is the Gold APY", "What is block.number", "Is this financial advice"];
 
 function present(text: string) {
   if (!text) return "";
@@ -54,45 +53,7 @@ function Ask() {
   const [last, setLast] = useState<Step | null>(null);
 
   async function load() {
-    if (pack) {
-      await loadChain(pack);
-      return;
-    }
-    setPhase("loading");
-    setError("");
-    setChecks(Object.fromEntries(pieces.map((p) => [p.id, "wait"])));
-    try {
-      const parts: Uint8Array[] = [];
-      let manifest: NetManifest | null = null;
-      let qaText = "";
-      for (const piece of pieces) {
-        const res = await fetch(piece.file);
-        if (!res.ok) throw new Error(`${piece.name} could not be fetched`);
-        const buf = await res.arrayBuffer();
-        const hex = await sha256Hex(buf);
-        const ok = hex === piece.sha256;
-        setChecks((prev) => ({ ...prev, [piece.id]: ok ? "ok" : "bad" }));
-        if (!ok) throw new Error(`${piece.name} digest does not match`);
-        if (piece.group === "model") parts.push(new Uint8Array(buf));
-        const text = new TextDecoder().decode(buf);
-        if (piece.id === "manifest") manifest = JSON.parse(text) as NetManifest;
-        if (piece.id === "09-questions") qaText = text;
-        await sleep(16);
-      }
-      if (!manifest) throw new Error("Spec file missing");
-      const size = parts.reduce((sum, part) => sum + part.length, 0);
-      const blob = new Uint8Array(size);
-      let offset = 0;
-      for (const part of parts) {
-        blob.set(part, offset);
-        offset += part.length;
-      }
-      setNet(netFrom(manifest, blob));
-      setQa(parseQa(qaText));
-      setPhase("ready");
-    } catch {
-      await loadChain(PUBLISHED_PACK);
-    }
+    await loadChain(pack || PUBLISHED_PACK);
   }
 
   async function loadIndex(raw: Uint8Array) {
@@ -108,10 +69,7 @@ function Ask() {
     const parts: Uint8Array[] = [];
     for (const item of index.pieces) {
       setChecks((prev) => ({ ...prev, [item.id]: "wait" }));
-      const res = await fetch(`/api/rh?op=tx&hash=${item.tx}`);
-      const body = (await res.json()) as { input?: string; error?: string };
-      if (!res.ok || !body.input) throw new Error(body.error ?? `${item.id} could not be read`);
-      const bytes = hexToBytes(body.input);
+      const bytes = await readCalldata(item.tx);
       const magic = new TextDecoder().decode(bytes.slice(0, WEIGHT_MAGIC.length));
       if (magic !== WEIGHT_MAGIC) throw new Error(`${item.id} is not a weight piece`);
       const payload = bytes.slice(WEIGHT_MAGIC.length);
@@ -138,16 +96,13 @@ function Ask() {
     setError("");
     setChecks({ pack: "wait" });
     try {
-      const res = await fetch(`/api/rh?op=tx&hash=${hash}`);
-      const body = (await res.json()) as { input?: string; error?: string };
-      if (!res.ok || !body.input) throw new Error(body.error ?? "pack could not be read");
-      const bytes = hexToBytes(body.input);
+      const bytes = await readCalldata(hash);
       const magic = new TextDecoder().decode(bytes.slice(0, INDEX_MAGIC.length));
       if (magic === INDEX_MAGIC) {
         await loadIndex(bytes);
         return;
       }
-      const decoded = decodePack(hexToUtf8(body.input));
+      const decoded = decodePack(new TextDecoder().decode(bytes));
       setWeights(JSON.parse(decoded.files.weights) as Weights);
       setQa(parseQa(decoded.files["09-questions"] ?? ""));
       setChecks({ pack: "ok" });
@@ -169,6 +124,13 @@ function Ask() {
     setDraft("");
     setBusy(true);
     if (net) {
+      const hit = matchQa(q, qa);
+      if (hit) {
+        setMsgs((prev) => [...prev, { role: "user", text: q }, { role: "model", text: hit.a, locked: true }]);
+        setLast({ token: "canon", top: [], roll: 0, locked: true });
+        setBusy(false);
+        return;
+      }
       setMsgs((prev) => [...prev, { role: "user", text: q }, { role: "model", text: "" }]);
       const written = await answerNet(net, q, temperature, seed, (step, shown) => {
         setLast(step);
@@ -222,31 +184,26 @@ function Ask() {
       <Mast page="ask" />
       <main className="sw-main">
         <p className="sw-lede">
-          A small model of public Robinhood texts. It runs in your browser. Every piece is checked against its SHA-256
-          before use.
+          Public Robinhood and Robinhood Chain text, running on this device. This page is only the window. Weights are
+          read from Robinhood Chain and checked with SHA-256 before a character is drawn.
         </p>
         {phase !== "ready" ? (
           <section className="sw-panel">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <p>
                 <b>Loading Sherwood</b>{" "}
-                <span className="text-[12.5px] text-stone">
-                  {pack ? "read from Robinhood Chain" : "files on this site, or the chain if a file is missing"}
-                </span>
+                <span className="text-[12.5px] text-stone">read from Robinhood Chain, checked by SHA-256, then run here</span>
               </p>
               <p className="font-mono text-[12.5px] text-[#808080]">
                 {phase === "loading" ? "checking digests" : phase === "error" ? "stopped" : "waiting"}
               </p>
             </div>
             <ul className="sw-cells mt-3">
-              {(pack && !Object.keys(checks).some((id) => id.startsWith("w"))
-                ? [{ id: "pack", name: "chain pack" }]
-                : pieces.filter((piece) => !pack || piece.group === "model")
-              ).map((piece) => (
-                <li key={piece.id}>
+              {Object.keys(checks).map((id) => (
+                <li key={id}>
                   <span
-                    className={`sw-cell${checks[piece.id] === "ok" ? " ok" : ""}${checks[piece.id] === "bad" ? " bad" : ""}`}
-                    title={piece.name}
+                    className={`sw-cell${checks[id] === "ok" ? " ok" : ""}${checks[id] === "bad" ? " bad" : ""}`}
+                    title={id}
                   />
                 </li>
               ))}

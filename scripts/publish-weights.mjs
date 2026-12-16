@@ -25,9 +25,14 @@ function floorGas(data) {
 }
 
 function loadBlob() {
+  const packed = join(ROOT, "artifacts/sherwood15/weights.bin");
+  if (existsSync(packed)) {
+    const meta = JSON.parse(readFileSync(join(ROOT, "artifacts/sherwood15/manifest.json"), "utf8"));
+    return { meta, blob: readFileSync(packed), questionsPath: join(ROOT, "artifacts/sherwood15/questions.txt") };
+  }
   const meta = JSON.parse(readFileSync(join(ROOT, "public/sherwood/net/manifest.json"), "utf8"));
   const blob = Buffer.concat(meta.pieces.map((piece) => readFileSync(join(ROOT, "public", piece.file))));
-  return { meta, blob };
+  return { meta, blob, questionsPath: join(ROOT, "public/sherwood/canon/09-questions.txt") };
 }
 
 function split(blob) {
@@ -99,7 +104,7 @@ async function sendData(signer, data) {
 }
 
 async function main() {
-  const { meta, blob } = loadBlob();
+  const { meta, blob, questionsPath } = loadBlob();
   const parts = split(blob);
   const net = await provider();
   const signer = wallet(net);
@@ -128,7 +133,7 @@ async function main() {
     console.log(state.pieces[i]);
   }
   if (!state.index) {
-    const questions = readFileSync(join(ROOT, "public/sherwood/canon/09-questions.txt"), "utf8");
+    const questions = readFileSync(questionsPath, "utf8");
     const index =
       INDEX_MAGIC +
       JSON.stringify({

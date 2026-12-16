@@ -83,8 +83,8 @@ function Home() {
 
       <main className="sw-main">
         <p className="sw-lede">
-          Sherwood is its own model. {pieces.length} pieces, {formatBytes(bytes)}. Each one has a SHA-256. A mismatch
-          does not open the model. Gas is ETH. The name on the chain is sherwoodai.hood.
+          Sherwood is a window. The model is read from Robinhood Chain and runs on this device. Nothing you type is
+          uploaded. The name on the chain is sherwoodai.hood.
         </p>
 
         <section className="sw-panel sw-status" aria-label="Progress">
